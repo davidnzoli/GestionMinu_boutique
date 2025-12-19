@@ -1,3 +1,18 @@
+// // This is your Prisma schema file,
+// // learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// // Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+// generator client {
+//   provider = "prisma-client"
+//   output   = "../lib/generated/prisma"
+// }
+
+// datasource db {
+//   provider = "postgresql"
+// }
+
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
@@ -5,10 +20,173 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../lib/generated/prisma"
+  provider = "prisma-client-js"
+  engineType = "binary" // Force l'ancien moteur
 }
 
 datasource db {
   provider = "postgresql"
+  // L'URL est gérée dans prisma.config.ts
+}
+
+model Production {
+  id              String      @id @default(cuid())
+  produit         Produit     @relation(fields: [produitId], references: [id])
+  produitId       String
+  stock_initial   Int?
+  date_production DateTime    @default(now())
+  observation     String?
+  mouvements      Mouvement[]
+}
+
+model Categorie {
+  id             String    @id @default(cuid())
+  nom            String
+  date_categorie DateTime  @default(now())
+  designation    String?
+  produit        Produit[]
+}
+
+model Produit {
+  id                    String               @id @default(cuid())
+  nom                   String
+  unite                  String?              @default("")
+  categorie             Categorie            @relation(fields: [categorieId], references: [id])
+  categorieId           String
+  stock_initial         Int?
+  seuil_minimum         Int?
+  nombre_bars           Int?
+  prix                  Float?  
+  stockTotal            Int?             
+  mouvements            Mouvement[]
+  ligneVente            LigneVente[]
+  productions           Production[]
+  emballagesOpFini      EmballageOperation[] @relation("ProduitFini") // inverse de produitFini
+  emballagesOpEmballage EmballageOperation[] @relation("Emballage") // inverse de emballage
+  date_creation         DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+}
+
+model EmballageOperation {
+  id                String      @id @default(cuid())
+  produitFini       Produit     @relation("ProduitFini", fields: [produitFiniId], references: [id])
+  produitFiniId     String
+  emballage         Produit     @relation("Emballage", fields: [emballageId], references: [id])
+  emballageId       String
+  quantiteProduit   Int
+  quantiteEmballage Int
+  date_operation    DateTime    @default(now())
+  observation       String?
+  mouvements        Mouvement[]
+  ligneVente        LigneVente[]
+}
+
+model Mouvement {
+  id             String              @id @default(cuid())
+  produit        Produit?             @relation(fields: [produitId], references: [id], onDelete: Cascade)
+  produitId      String?
+  unite          String?
+  production     Production?         @relation(fields: [productionId], references: [id], onDelete: Cascade)
+  productionId   String?
+  emballageOp    EmballageOperation? @relation(fields: [emballageOpId], references: [id])
+  emballageOpId  String?
+  date_mouvement DateTime            @default(now())
+  type           TypeMouvement
+  quantite       Int
+  observation    String?
+  updatedAt      DateTime            @updatedAt
+}
+
+model Utilisateur {
+  id              String    @id @default(cuid())
+  name            String    @default("")
+  postnom         String    @default("")
+  prenom          String    @default("")
+  pays            String    @default("")
+  ville           String    @default("")
+  commune         String    @default("")
+  Etatcivil       String    @default("Célibataire")
+  numerotelephone String    @default("")
+  email           String    @unique
+  password        String
+  expense         Expense[]
+  vente           Vente[]
+  role            Role      @default(caissier)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Rubrique {
+  id        String    @id @default(cuid())
+  name      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  expenses  Expense[]
+}
+
+model Expense {
+  id            String       @id @default(cuid())
+  libelle       String?
+  beneficiaire  String?
+  amount        Float
+  date          DateTime     @default(now())
+  utilisateurId String?
+  rubriqueId    String?
+  devise        String?
+  fournisseur   String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  utilisateur   Utilisateur? @relation(fields: [utilisateurId], references: [id])
+  rubrique      Rubrique?    @relation(fields: [rubriqueId], references: [id])
+}
+
+model Vente {
+  id            String       @id @default(cuid())
+  dateVente     DateTime     @default(now())
+  clientId      String
+  client        Client       @relation(fields: [clientId], references: [id])
+  total         Float        @default(0)
+  ligneVente    LigneVente[]
+  utilisateurId String? // Celui qui a effectué la vente
+  utilisateur   Utilisateur? @relation(fields: [utilisateurId], references: [id])
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model LigneVente {
+  id           String  @id @default(cuid())
+  produitId    String
+  produit      Produit @relation(fields: [produitId], references: [id])
+  quantite     Int
+  prixUnitaire Float
+  sousTotal    Float
+  operationEmballageId    String 
+  operationEmballage      EmballageOperation @relation(fields: [operationEmballageId], references: [id])
+  venteId      String
+  vente        Vente   @relation(fields: [venteId], references: [id])
+}
+
+model Client {
+  id      String  @id @default(cuid())
+  nom     String
+  contact String?
+  ventes  Vente[]
+}
+
+enum Role {
+  admin
+  caissier
+  magasinier
+  comptable
+}
+
+enum CategorieProduit {
+  PRODUIT_FINI
+  EMBALLAGE
+}
+
+enum TypeMouvement {
+  ENTREE
+  SORTIE
+  ANNULATION_VENTE
 }
