@@ -48,11 +48,9 @@ export default function UpdatedProduit({
   const [nombre_bars, setNombre_bars] = React.useState("");
   const [loading, setLoading] = React.useState(false);
 
-  const [produitFini, setProduitFini] = React.useState(false)
-  const [Emballage, setEmballage] = React.useState(false)
-  const [matierePremiere,setMatierePremiere]= React.useState(false)
-
-
+  const [produitFini, setProduitFini] = React.useState(false);
+  const [Emballage, setEmballage] = React.useState(false);
+  const [matierePremiere, setMatierePremiere] = React.useState(false);
 
   React.useEffect(() => {
     const fetchExpense = async () => {
@@ -72,26 +70,27 @@ export default function UpdatedProduit({
         const nomCategorie = data.categorie?.nom || "";
 
         function normalizeString(str: string | undefined) {
-        return str
-          ? str
-              .normalize("NFD") // décompose les accents
-              .replace(/[\u0300-\u036f]/g, "") // supprime les accents
-              .replace(/\s+/g, " ") // remplace plusieurs espaces par un seul
-              .trim() // supprime espaces en début/fin
-              .toLowerCase() // met en minuscules
-          : "";
-      }
+          return str
+            ? str
+                .normalize("NFD") // décompose les accents
+                .replace(/[\u0300-\u036f]/g, "") // supprime les accents
+                .replace(/\s+/g, " ") // remplace plusieurs espaces par un seul
+                .trim() // supprime espaces en début/fin
+                .toLowerCase() // met en minuscules
+            : "";
+        }
 
-        if(normalizeString(nomCategorie) === normalizeString("emballage") ){
-            setEmballage(true)
-        }else if(normalizeString(nomCategorie) === normalizeString("produit fini") ){
-          setProduitFini(true)
+        if (normalizeString(nomCategorie) === normalizeString("emballage")) {
+          setEmballage(true);
+        } else if (
+          normalizeString(nomCategorie) === normalizeString("produit fini")
+        ) {
+          setProduitFini(true);
+        } else if (
+          normalizeString(nomCategorie) === normalizeString("matiere premiere")
+        ) {
+          setMatierePremiere(true);
         }
-        else if(normalizeString(nomCategorie) === normalizeString("matiere premiere") ){
-          setMatierePremiere(true)
-        }
-         
-        
       } catch (error) {
         console.error("Erreur lors du chargement de produit", error);
       }
@@ -104,8 +103,6 @@ export default function UpdatedProduit({
     async function fetchLists() {
       const res = await fetch("/api/produits");
       const result = await res.json();
-
-       
     }
 
     fetchLists();
@@ -124,7 +121,7 @@ export default function UpdatedProduit({
           seuil_minimum: parseFloat(seuil_minimum) || null,
           stock_initial: parseFloat(stock_initial) || null,
           prix: parseFloat(prix) || null,
-          nombre_bars:parseFloat(nombre_bars) || null,
+          nombre_bars: parseFloat(nombre_bars) || null,
         }),
       });
       onUpdate();
@@ -140,7 +137,9 @@ export default function UpdatedProduit({
   return (
     <DialogContent>
       <DialogHeader>
-        <DialogTitle className="text-[#0EA5E9]">Modifier ce Produit</DialogTitle>
+        <DialogTitle className="text-[#0EA5E9]">
+          Modifier ce Produit
+        </DialogTitle>
         <DialogDescription>
           Remplissez le formulaire ci-dessous et cliquez sur Enregistrer.
         </DialogDescription>
@@ -158,20 +157,6 @@ export default function UpdatedProduit({
               required
             />
           </div>
-
-          {matierePremiere && <Select value={unite} onValueChange={setUnite} >
-            <SelectTrigger className="w-[100%] h-12">
-              <SelectValue placeholder="Sélectionnez une production" />
-            </SelectTrigger >
-            <SelectContent>
-              {ProductionItems.map((p) => (
-                <SelectItem key={p.id} value={p.name}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>}
-          
         </div>
 
         <div className="grid gap-2 w-full">
@@ -185,7 +170,7 @@ export default function UpdatedProduit({
             className="w-[100%] h-12"
           />
         </div>
-        {produitFini && <div className="grid gap-2 w-full">
+        <div className="grid gap-2 w-full">
           <Label htmlFor="prix">Prix unitaire</Label>
           <Input
             id="prix"
@@ -195,7 +180,7 @@ export default function UpdatedProduit({
             required
             className="w-[100%] h-12"
           />
-        </div>}
+        </div>
         <div className="grid gap-2 w-full">
           <Label htmlFor="stock_initial">stock_initial</Label>
           <Input
@@ -207,23 +192,21 @@ export default function UpdatedProduit({
             className="w-[100%] h-12"
           />
         </div>
-        {Emballage && <div className="grid gap-2 w-full">
-          <Label htmlFor="nombre_bars">nombre_bars</Label>
-          <Input
-            id="nombre_bars"
-            type="text"
-            value={nombre_bars}
-            onChange={(e) => setNombre_bars(e.target.value)}
-            required
-            className="w-[100%] h-12"
-          />
-        </div>}
-        
+
         <DialogFooter className="mt-4 flex flex-col gap-2 justify-end">
-          <Button variant="outline" type="button" onClick={onClose} className="cursor-pointer" >
+          <Button
+            variant="outline"
+            type="button"
+            onClick={onClose}
+            className="cursor-pointer"
+          >
             Annuler
           </Button>
-          <Button type="submit" disabled={loading} className="bg-[#0EA5E9] cursor-pointer hover:bg-[#7fc4f9]">
+          <Button
+            type="submit"
+            disabled={loading}
+            className="bg-[#0EA5E9] cursor-pointer hover:bg-[#7fc4f9]"
+          >
             {loading ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </DialogFooter>

@@ -265,11 +265,11 @@ export default function DetailVente() {
                         {ligne.produit?.nom}
                       </TableCell>
                       <TableCell className="text-left lg:text-md text-[12px]">
-                        {ligne.quantite} unite
+                        {ligne.quantite} Pièce(s)
                       </TableCell>
                       <TableCell className="text-left lg:text-md text-[12px]">
-                        {ligne.prixUnitaire ?? 0}
-                        devise
+                        {ligne.prixUnitaire ?? 0} {""}
+                        $
                       </TableCell>
                       <TableCell className="text-center lg:text-md text-[12px]">
                         <span className="p-1 rounded-full text-[10px] bg-yellow-100 text-yellow-800">
@@ -278,7 +278,7 @@ export default function DetailVente() {
                           ).toLocaleString("fr-FR", {
                             minimumFractionDigits: 2,
                             maximumFractionDigits: 2,
-                          })}
+                          })}{""} $
                         </span>
                       </TableCell>
                       <TableCell className="text-center ">✅</TableCell>

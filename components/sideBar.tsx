@@ -88,7 +88,7 @@ const menuSections = [
     title: "OPÉRATION",
     items: [
       {
-        text: "OPÉRATIONS PRODUITS",
+        text: "MOUVEMENTS",
         icon: <Building2 className="h-5 w-5" />,
         href: "/Dashboard/mouvements",
       },
@@ -258,16 +258,16 @@ function SidebarContent({ onClickLink }: { onClickLink?: () => void }) {
   };
   return (
     <div className="w-[100%] flex flex-col items-start justify-center">
-      <div className="flex w-[100%] h-50  items-center  justify-center">
+      <div className="flex w-[100%] lg:justify-start lg:items-start  h-32 ">
         <Image
-          src="/logopro.svg"
+          src="/gapro.svg"
           alt="logo"
-          width={170}
+          width={1000}
           height={0}
-          className="rounded-4xl m-0 object-cover p-0 "
+          className="rounded-4xl pb-8 lg:pb-1 h-50 m-0 object-cover p-0 "
         />
       </div>
-      <nav className="p-4 flex flex-col w-[100%]    gap-2">
+      <nav className="p-4 flex flex-col w-[100%] gap-2">
         {menuSections.map((section, i) => (
           <div key={i} className="w-full ">
             <div className="px-4py-2 text-gray-400 uppercase text-sm font-semibold">

@@ -1,318 +1,3 @@
-// "use client";
-
-// import * as React from "react";
-// import { useState, useEffect, useRef } from "react";
-// import { useRouter } from "next/navigation";
-// import { useReactToPrint } from "react-to-print";
-// import { useParams } from "next/navigation";
-// import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table";
-// import Image from "next/image";
-// import { toast } from "sonner";
-// import { Input } from "@/components/ui/input";
-// import { Button } from "@/components/ui/button";
-// import {
-//   ArrowRight,
-//   Printer,
-//   PrinterCheck,
-//   PrinterIcon,
-//   Search,
-//   ShoppingCart,
-// } from "lucide-react";
-// import {
-//   Dialog,
-//   DialogTrigger,
-//   DialogTitle,
-//   DialogContent,
-// } from "@/components/ui/dialog";
-// import { Loader2, Eye, FileText } from "lucide-react";
-// import Pagination from "@/components/pagination";
-// // import AddVente from "@/components/popups/addNews/addVente";
-// import AddVenteCarton from "@/components/popups/addNews/addVenteCarton";
-
-// interface Client {
-//   id: string;
-//   nom: string;
-// }
-// interface LigneVente {
-//   quantite: number;
-//   produitId: string;
-//   produit?: ItemsProduit;
-//   prixUnitaire?: number;
-//   sousTotal?: number;
-// }
-// interface VenteItem {
-//   id: string;
-//   client: Client;
-//   clientId: string;
-//   createdAt: string;
-//   total: number;
-//   ligneVente: LigneVente[];
-// }
-
-// interface ItemsProduit {
-//   id: string;
-//   nom: string;
-//   unite: string;
-//   stock_initial: number | null;
-//   seuil_minimum: number | null;
-//   date_creation: string;
-// }
-// interface ItemsDepenses {
-//   amount: string;
-//   devise: string;
-// }
-// interface VentesResponse {
-//   data: VenteItem[];
-// }
-
-// export default function ListeVentes() {
-//   const params = useParams();
-//   const id = params?.id;
-//   const componentRef = useRef<HTMLDivElement>(null);
-//   const [vente, setVente] = useState<VenteItem | null>(null);
-//   const [printAfterLoad, setPrintAfterLoad] = useState(false);
-
-//   const [loading, setLoading] = useState(true);
-//   const [ventes, setVentes] = useState<VenteItem[]>([]);
-//   const [opens, setOpens] = useState(false);
-//   const [open, setOpen] = useState(false);
-//   const [currentPage, setCurrentPage] = useState(1);
-//   const [ventesPerPage] = useState(7);
-//   const [detailsOpenId, setDetailsOpenId] = useState<string | null>(null);
-
-//   const totalVentes = ventes ? ventes.length : 0;
-//   const totalPages = Math.ceil(totalVentes / ventesPerPage);
-//   const indexOfLastVente = currentPage * ventesPerPage;
-//   const indexOfFirstVente = indexOfLastVente - ventesPerPage;
-//   const currentVentes = ventes.slice(indexOfFirstVente, indexOfLastVente);
-
-//   const route = useRouter();
-
-//   const handlePageChange = (pageNumber: number) => setCurrentPage(pageNumber);
-
-//   const handleVentesAdded = (vente: VenteItem) => {
-//     setVentes((prev) => [vente, ...prev]);
-//   };
-
-//   const fetchVentes = async () => {
-//     try {
-//       setLoading(true);
-//       const res = await fetch("/api/ventes");
-//       const result: VentesResponse = await res.json();
-
-//       if (res.ok && result) {
-//         setVentes(result.data || []);
-//         setPrintAfterLoad(true);
-//         // toast.success("Vente récupérée !");
-//       } else {
-//         toast.error("Vente introuvable");
-//       }
-//     } catch (error) {
-//       console.error("Erreur lors de la récupération des ventes :", error);
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-//   const handlePrint = useReactToPrint({
-//     contentRef: componentRef,
-//     documentTitle: vente
-//       ? `Rapport_${vente.client?.nom || "Inconnu"}`
-//       : "Rapport",
-
-//     onAfterPrint: () => toast.message("Impression terminée"),
-//     onPrintError: (error) => {
-//       console.error("Erreur d'impression :", error);
-//       toast.error("Erreur lors de l'impression.");
-//     },
-//   });
-
-//   const fetchVentesId = async (id: string) => {
-//     try {
-//       const res = await fetch(`/api/ventes/${id}`);
-//       const result = await res.json();
-//       if (res.ok && result) {
-//         setVente(result);
-//         setPrintAfterLoad(true);
-//         toast.success("Vente récupérée !");
-//       } else {
-//         toast.error("Vente introuvable");
-//       }
-//     } catch (err) {
-//       toast.error("Erreur lors du chargement de la vente");
-//     }
-//   };
-//   //Calcul de total de de prix d'achat des article dans le ligne de commande
-//   const TotalVente = vente?.ligneVente?.reduce((accumulateur, lignes) => {
-//     const sousTotal = lignes.sousTotal ?? 0;
-//     return accumulateur + Number(sousTotal);
-//   }, 0);
-
-//   const PrixTotalFormat = (TotalVente ?? 0).toLocaleString("fr-FR", {
-//     minimumFractionDigits: 2,
-//     maximumFractionDigits: 2,
-//   });
-
-//   useEffect(() => {
-//     if (vente && printAfterLoad) {
-//       handlePrint();
-//       setPrintAfterLoad(false); // réinitialiser le flag
-//     }
-//   }, [vente, printAfterLoad]);
-
-//   useEffect(() => {
-//     fetchVentes();
-
-//     const handleVenteAdded = () => fetchVentes();
-//     window.addEventListener("venteAdded", handleVenteAdded);
-//     return () => window.removeEventListener("venteAdded", handleVenteAdded);
-//   }, []);
-
-//   return (
-//     <>
-//       {loading ? (
-//         <div className="flex justify-center items-center h-full">
-//           <Loader2 className="animate-spin h-16 w-16 text-[#1E3A8A]" />
-//         </div>
-//       ) : (
-//         <>
-//           <div className="w-100% lg:mt-15 mt-20">
-//             <h2 className="md:text-xl text-md mb-3 font-bold text-gray-700">
-//               Liste des Ventes
-//             </h2>
-//             <div className="text-gray-500 flex lg:h-16 h-32  border border-gray-200 lg:p-4 p-2 mb-1 lg:flex-row flex-col justify-center items-center bg-[#ffffff] lg:justify-between lg:items-center gap-3.5 ">
-//               <div className="relative w-full">
-//                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-5 h-5" />
-//                 <Input
-//                   type="text"
-//                   placeholder="Filtrer par le nom du produit"
-//                   className="pl-10 pr-4 h-12 text-[12px] lg:text-md w-[100%] border-gray-300 focus-visible:ring-0 focus-visible:ring-offset-0"
-//                 />
-//               </div>
-//               <div className=" w-[100%] flex gap-3  justify-start items-start lg:items-end lg:justify-end">
-//                 <Dialog open={open} onOpenChange={setOpen}>
-//                   <DialogTrigger asChild>
-//                     <Button className="bg-[#1E3A8A] cursor-pointer flex items-center  w-[50%] md:w-48 lg:w-56">
-//                       Vente par carton
-//                       <ShoppingCart className="ml-2 h-4 w-4 text-red-400" />
-//                     </Button>
-//                   </DialogTrigger>
-//                   <AddVenteCarton
-//                     onCloseds={() => setOpen(false)}
-//                     onAdd={handleVentesAdded}
-//                   />
-//                 </Dialog>
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* Table */}
-//           <div className="border border-gray-200 lg:p-6 p-0 w-full bg-white flex flex-col gap-4">
-//             <Table className="border border-gray-200">
-//               <TableHeader className="border border-gray-200 bg-[#eef2fe]">
-//                 <TableRow>
-//                   <TableHead className="text-[12px] lg:text-md">Date</TableHead>
-//                   <TableHead className="text-[12px] lg:text-md">
-//                     Client
-//                   </TableHead>
-//                   <TableHead className="text-[12px] lg:text-md">
-//                     Nombre d’articles
-//                   </TableHead>
-//                   <TableHead className="text-[12px] lg:text-md">
-//                     Total
-//                   </TableHead>
-
-//                   <TableHead className="text-[12px] lg:text-md text-center">
-//                     ACTIONS
-//                   </TableHead>
-//                 </TableRow>
-//               </TableHeader>
-//               <TableBody>
-//                 {currentVentes.length > 0 ? (
-//                   currentVentes.map((vente, index) => (
-//                     <TableRow key={vente.id || index}>
-//                       <TableCell className="text-[12px] lg:text-md">
-//                         {new Date(vente.createdAt).toLocaleString("fr-FR")}
-//                       </TableCell>
-
-//                       <TableCell className="text-[12px] lg:text-md">
-//                         {vente.client?.nom}
-//                       </TableCell>
-
-//                       <TableCell className="text-[12px] lg:text-md">
-//                         {vente.ligneVente
-//                           ? vente.ligneVente.reduce(
-//                               (acc, l) => acc + l.quantite,
-//                               0
-//                             )
-//                           : ""}
-//                       </TableCell>
-//                       <TableCell className="text-[12px] lg:text-md">
-//                         {vente.total
-//                           ? vente.total.toLocaleString("fr-FR", {
-//                               minimumFractionDigits: 2,
-//                               maximumFractionDigits: 2,
-//                             }) + " FC"
-//                           : 0}
-//                       </TableCell>
-
-//                       {/* Actions */}
-//                       <TableCell className="text-[12px] lg:text-md text-end">
-//                         <div className="flex gap-2 justify-center text-end">
-//                           {/* Voir détails */}
-//                           <Button
-//                             variant="outline"
-//                             className="cursor-pointer"
-//                             onClick={() =>
-//                               route.push(`/Dashboard/ventes/${vente.id}`)
-//                             }
-//                           >
-//                             <Eye className="h-8 w-8 cursor-pointer" />
-//                           </Button>
-//                         </div>
-//                       </TableCell>
-//                     </TableRow>
-//                   ))
-//                 ) : (
-//                   <TableRow>
-//                     <TableCell colSpan={5} className="text-center py-10">
-//                       <div className="flex flex-col justify-center items-center text-gray-700">
-//                         <img
-//                           src="/undraw_no-data_ig65.svg"
-//                           className="w-48 h-48 mb-4"
-//                           alt="aucune vente"
-//                         />
-//                         Aucune vente trouvée.
-//                       </div>
-//                     </TableCell>
-//                   </TableRow>
-//                 )}
-//               </TableBody>
-//             </Table>
-//           </div>
-
-//           {/* Pagination */}
-//           {ventes.length > ventesPerPage && (
-//             <div className="flex justify-center mt-2">
-//               <Pagination
-//                 currentPage={currentPage}
-//                 totalPages={totalPages}
-//                 onPageChange={handlePageChange}
-//               />
-//             </div>
-//           )}
-//         </>
-//       )}
-//     </>
-//   );
-// }
-
 "use client";
 
 import * as React from "react";
@@ -349,7 +34,8 @@ import {
 } from "@/components/ui/dialog";
 import { Loader2, Eye, FileText } from "lucide-react";
 import Pagination from "@/components/pagination";
-import AddVenteCarton from "@/components/popups/addNews/addVenteCarton";
+import AddVenteCarton from "@/components/popups/addNews/addVente";
+import AddVente from "@/components/popups/addNews/addVente";
 
 // Interfaces (laissez-les telles quelles)
 interface Client {
@@ -423,7 +109,7 @@ export default function ListeVentes() {
       if (res.ok && result) {
         setVentes(result.data || []);
       } else {
-        toast.error("Vente introuvable");
+        toast.error("Pas de Vente enregistré ");
       }
     } catch (error) {
       console.error("Erreur lors de la récupération des ventes :", error);
@@ -556,12 +242,12 @@ export default function ListeVentes() {
                 <Dialog open={open} onOpenChange={setOpen}>
                   <DialogTrigger asChild>
                     <Button className="bg-[#1E3A8A] cursor-pointer flex items-center  w-[50%] md:w-48 lg:w-56">
-                      Vente par carton
+                      Vente
                       <ShoppingCart className="ml-2 h-4 w-4 text-red-400" />
                     </Button>
                   </DialogTrigger>
-                  <AddVenteCarton
-                    onCloseds={() => setOpen(false)}
+                  <AddVente
+                    onClosed={() => setOpen(false)}
                     onAdd={handleVentesAdded}
                   />
                 </Dialog>
@@ -622,7 +308,7 @@ export default function ListeVentes() {
                           ? vente.total.toLocaleString("fr-FR", {
                               minimumFractionDigits: 2,
                               maximumFractionDigits: 2,
-                            }) + " FC"
+                            }) + "$"
                           : 0}
                       </TableCell>
 

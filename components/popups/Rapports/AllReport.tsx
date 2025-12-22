@@ -461,7 +461,7 @@ export default function AllReport({ onClosed }: AddDataDialogContent) {
                             <h1>GA-PRO BUSINESS</h1>
                             <div className="flex w-[100%] mb-2 items-center  justify-center">
                               <Image
-                                src="/logopro1.svg"
+                                src="/gapro.svg"
                                 alt="logo"
                                 width={100}
                                 height={0}

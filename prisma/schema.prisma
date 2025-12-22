@@ -61,25 +61,10 @@ model Produit {
   mouvements            Mouvement[]
   ligneVente            LigneVente[]
   productions           Production[]
-  emballagesOpFini      EmballageOperation[] @relation("ProduitFini") // inverse de produitFini
-  emballagesOpEmballage EmballageOperation[] @relation("Emballage") // inverse de emballage
   date_creation         DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
 }
 
-model EmballageOperation {
-  id                String      @id @default(cuid())
-  produitFini       Produit     @relation("ProduitFini", fields: [produitFiniId], references: [id])
-  produitFiniId     String
-  emballage         Produit     @relation("Emballage", fields: [emballageId], references: [id])
-  emballageId       String
-  quantiteProduit   Int
-  quantiteEmballage Int
-  date_operation    DateTime    @default(now())
-  observation       String?
-  mouvements        Mouvement[]
-  ligneVente        LigneVente[]
-}
 
 model Mouvement {
   id             String              @id @default(cuid())
@@ -88,7 +73,6 @@ model Mouvement {
   unite          String?
   production     Production?         @relation(fields: [productionId], references: [id], onDelete: Cascade)
   productionId   String?
-  emballageOp    EmballageOperation? @relation(fields: [emballageOpId], references: [id])
   emballageOpId  String?
   date_mouvement DateTime            @default(now())
   type           TypeMouvement
@@ -160,8 +144,6 @@ model LigneVente {
   quantite     Int
   prixUnitaire Float
   sousTotal    Float
-  operationEmballageId    String 
-  operationEmballage      EmballageOperation @relation(fields: [operationEmballageId], references: [id])
   venteId      String
   vente        Vente   @relation(fields: [venteId], references: [id])
 }

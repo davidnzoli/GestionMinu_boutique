@@ -320,13 +320,13 @@ export default function mouvements() {
                     value="production"
                     className="w-[100%] h-12 lg:text-md text-[13px]"
                   >
-                    PRODUCTION(ENTRÉE)
+                    ENTRÉE D'UN ARTICLE
                   </TabsTrigger>
                   <TabsTrigger
                     value="expedition"
                     className="w-[100%] h-12 lg:text-md text-[13px] "
                   >
-                    EXPÉDITION(SORTIE)
+                    SORTIE D'UN ARTICLE
                   </TabsTrigger>
                 </TabsList>
 
@@ -396,50 +396,6 @@ export default function mouvements() {
                         />
                       </div>
 
-                      {(() => {
-                        const cat = categories.find(
-                          (c) => c.id === selectedCategorieId
-                        );
-                        if (
-                          cat &&
-                          normalizeString(cat.nom) === "matiere premiere"
-                        ) {
-                          return (
-                            <div className="grid gap-2">
-                              <Label htmlFor="unite">Unité de mesure</Label>
-                              <Select
-                                value={unite}
-                                onValueChange={setUnite}
-                                required
-                                disabled={
-                                  !selectedCategorieId ||
-                                  produitIdParCat.length === 0
-                                }
-                              >
-                                <SelectTrigger
-                                  className={`w-full h-12 ${!unite ? "border-red-500" : ""}`}
-                                >
-                                  <SelectValue
-                                    placeholder={
-                                      !selectedCategorieId
-                                        ? "Choisir une catégorie d'abord"
-                                        : "choisir une unité de mesure"
-                                    }
-                                  />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {tabUnite.map((p) => (
-                                    <SelectItem key={p.id} value={p.unite}>
-                                      {p.unite}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          );
-                        }
-                        return null;
-                      })()}
                       <div className="grid gap-2">
                         <Label htmlFor="observation">Observation</Label>
                         <Input
@@ -533,50 +489,7 @@ export default function mouvements() {
                         />
                       </div>
 
-                      {(() => {
-                        const cat = categories.find(
-                          (c) => c.id === selectedCategorieId
-                        );
-                        if (
-                          cat &&
-                          normalizeString(cat.nom) === "matiere premiere"
-                        ) {
-                          return (
-                            <div className="grid gap-2">
-                              <Label htmlFor="unite">Unité de mesure</Label>
-                              <Select
-                                value={unite}
-                                required
-                                onValueChange={setUnite}
-                                disabled={
-                                  !selectedCategorieId ||
-                                  produitIdParCat.length === 0
-                                }
-                              >
-                                <SelectTrigger
-                                  className={`w-full h-12 ${!unite ? "border-red-500" : ""}`}
-                                >
-                                  <SelectValue
-                                    placeholder={
-                                      !selectedCategorieId
-                                        ? "Choisir une catégorie d'abord"
-                                        : "choisir une unité de mesure"
-                                    }
-                                  />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  {tabUnite.map((p) => (
-                                    <SelectItem key={p.id} value={p.unite}>
-                                      {p.unite}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          );
-                        }
-                        return null;
-                      })()}
+                     
                       <Input
                         placeholder="Observation (facultatif)"
                         value={observation}

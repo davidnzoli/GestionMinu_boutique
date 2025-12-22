@@ -118,7 +118,7 @@ export default function ListeCategorie() {
           {/* Table produits */}
           <div className="border border-gray-200 p-6 w-[100%] bg-white flex flex-col gap-4">
             <h2 className="text-xl font-bold text-gray-700">
-              MATIÈRES PREMIÈRES
+              TABLE DES CATÉGORIES
             </h2>
             <Table className="border border-gray-200">
               <TableHeader className="border border-gray-200 bg-[#eef2fe]">

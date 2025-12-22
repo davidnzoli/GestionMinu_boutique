@@ -1,25 +1,4 @@
-// // lib/prisma.ts
-// import { PrismaClient } from "@prisma/client";
 
-
-// // On utilise globalThis pour stocker l'instance en dev
-// // @ts-ignore
-// const globalForPrisma = globalThis.globalForPrisma || {};
-
-// // On crée une instance si elle n'existe pas
-// export const prisma =
-//   globalForPrisma.prisma ||
-//   new PrismaClient({
-//     log: ["query"],
-//   });
-
-// // En dev, on stocke l'instance pour éviter de la recréer à chaque hot reload
-// if (process.env.NODE_ENV !== "production") {
-//   // @ts-ignore
-//   globalThis.globalForPrisma = globalForPrisma;
-//   // @ts-ignore
-//   globalThis.globalForPrisma.prisma = prisma;
-// }
 // lib/prisma.ts
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";

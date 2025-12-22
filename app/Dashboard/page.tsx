@@ -384,38 +384,35 @@ export default function ChartDemo() {
 
   // NOUVELLE FONCTION DE FETCH
 
-  const fetchAggregatedStats = useCallback(async (period: string) => {
+ const fetchAggregatedStats = useCallback(async (period: string) => {
     setLoading(true);
     try {
-      const { startDate, endDate } = getPeriodDates(period);
-      const formatDateLocal = (date: Date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return `${year}-${month}-${day}`;
-      };
+        const { startDate, endDate } = getPeriodDates(period);
+        const startISO = startDate.toISOString().split('T')[0];
+        const endISO = endDate.toISOString().split('T')[0];
 
-      const startISO = formatDateLocal(startDate);
-      const endISO = formatDateLocal(endDate);
+        const res = await fetch(`/api/dashboard-stats?start=${startISO}&end=${endISO}`);
+        
+        // VÉRIFICATION CRITIQUE DU TYPE DE RÉPONSE
+        const contentType = res.headers.get("content-type");
+        if (!contentType || !contentType.includes("application/json")) {
+            throw new Error("Le serveur n'a pas renvoyé de JSON. Vérifiez le terminal VS Code.");
+        }
 
-      const res = await fetch(
-        `/api/dashboard-stats?start=${startISO}&end=${endISO}`
-      );
-      const data: AggregatedStats = await res.json();
+        const data = await res.json();
 
-      if (res.ok) {
-        setStats(data);
-        // toast.success(`Statistiques agrégées pour la période: ${period}.`);
-      } else {
-        toast.error(`Erreur lors de la récupération des stats !`);
-      }
-    } catch (error) {
-      console.error("Erreur lors de la récupération des statistiques:", error);
-      toast.error("Échec de la récupération des statistiques.");
+        if (res.ok) {
+            setStats(data);
+        } else {
+            toast.error(data.message || "Erreur lors de la récupération");
+        }
+    } catch (error: any) {
+        console.error("Erreur stats:", error);
+        toast.error(error.message);
     } finally {
-      setLoading(false);
+        setLoading(false);
     }
-  }, []);
+}, []);
 
   // ------------------------------------------------
   // MISE À JOUR DU useEffect

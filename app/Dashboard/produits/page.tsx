@@ -527,19 +527,14 @@ export default function ListeProduits() {
   const [produit, setProduit] = useState<ItemsProduit[]>([]);
   
   // États de pagination
-  const [currentPageEmballage, setCurrentPageEmballage] = useState(1); // Renommé pour clarté
+
   const [currentPageProduitfin, setCurrentPageProduitfin] = useState(1);
-  const [currentPageMatiere, setCurrentPageMatiere] = useState(1);
+
   const [categoriesPerPage] = useState(7); // Nombre d'éléments par page
 
   const [selectedProduitId, setSelectedProduitId] = useState<string | null>(null);
   const [openSheet, setOpenSheet] = useState(false);
   const [deleteOpenId, setDeleteOpenId] = useState<string | null>(null);
-
-  // Données
-  const [produitsEmballage, setProduitsEmballage] = useState<ItemsProduit[]>([]);
-  const [produitsFini, setProduitsFini] = useState<ItemsProduit[]>([]);
-  const [produitsMP, setProduitsMP] = useState<ItemsProduit[]>([]);
 
   // 🟢 État de recherche
   const [searchTerm, setSearchTerm] = useState('');
@@ -550,9 +545,8 @@ export default function ListeProduits() {
 
   const handleDelete = (id: string) => {
     // Supprime l'élément de toutes les listes
-    setProduitsMP((prev) => prev.filter((p) => p.id !== id));
-    setProduitsFini((prev) => prev.filter((p) => p.id !== id));
-    setProduitsEmballage((prev) => prev.filter((p) => p.id !== id));
+    setProduit((prev) => prev.filter((p) => p.id !== id));
+
     setDeleteOpenId(null);
   };
 
@@ -561,16 +555,6 @@ export default function ListeProduits() {
     // Note: fetchProduits est appelé via l'eventListener après l'ajout pour recharger et re-trier
   };
 
-  function normalizeString(str: string | undefined) {
-    return str
-      ? str
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .replace(/\s+/g, " ")
-          .trim()
-          .toLowerCase()
-      : "";
-  }
   
   const fetchProduits = async () => {
     try {
@@ -581,26 +565,8 @@ export default function ListeProduits() {
 
       const produits = result.data as ItemsProduit[];
 
-      setProduitsEmballage(
-        produits.filter(
-          (p) =>
-            normalizeString(p.categorie?.nom) === normalizeString("emballage")
-        )
-      );
-      setProduitsFini(
-        produits.filter(
-          (p) =>
-            normalizeString(p.categorie?.nom) ===
-            normalizeString("produit fini")
-        )
-      );
-      setProduitsMP(
-        produits.filter(
-          (p) =>
-            normalizeString(p.categorie?.nom) ===
-            normalizeString("matière première")
-        )
-      );
+    setProduit(produits)
+     
     } catch (error) {
       console.error("Erreur lors de la récupération des produits :", error);
     } finally {
@@ -613,43 +579,20 @@ export default function ListeProduits() {
     setSearchTerm(newSearchTerm);
 
     // Réinitialiser la pagination de TOUS les tableaux lors d'une nouvelle recherche
-    setCurrentPageEmballage(1);
+
     setCurrentPageProduitfin(1);
-    setCurrentPageMatiere(1);
+
   };
 
-  // ------------------------------------------------------------------
-  // 🟢 LOGIQUE DE FILTRAGE ET PAGINATION POUR MATIÈRES PREMIÈRES (MP)
-  // ------------------------------------------------------------------
-  const { totalMatiere, totalPagesMatiere, currentMatiere } = useMemo(() => {
-      const lowerCaseSearch = searchTerm.toLowerCase();
-      
-      // Filtrage
-      const filtered = produitsMP.filter(p => 
-          p.nom.toLowerCase().includes(lowerCaseSearch)
-      );
-
-      // Pagination
-      const total = filtered.length;
-      const totalPages = Math.ceil(total / categoriesPerPage);
-      const indexOfLast = currentPageMatiere * categoriesPerPage;
-      const indexOfFirst = indexOfLast - categoriesPerPage;
-      const current = filtered.slice(indexOfFirst, indexOfLast);
-      
-      return { totalMatiere: total, totalPagesMatiere: totalPages, currentMatiere: current };
-  }, [produitsMP, searchTerm, currentPageMatiere, categoriesPerPage]);
-
-  const handlePageChangeMatiere = (pageNumber: number) => setCurrentPageMatiere(pageNumber);
-
 
   // ------------------------------------------------------------------
-  // 🟢 LOGIQUE DE FILTRAGE ET PAGINATION POUR PRODUITS FINIS
+  // 🟢 LOGIQUE DE FILTRAGE ET PAGINATION POUR PRODUITS
   // ------------------------------------------------------------------
-  const { totalProduitFini, totalPagesProduitfini, currentProduitfini } = useMemo(() => {
+  const { totalProduitFini, totalPagesProduitfini, currentProduit } = useMemo(() => {
       const lowerCaseSearch = searchTerm.toLowerCase();
 
       // Filtrage
-      const filtered = produitsFini.filter(p => 
+      const filtered = produit.filter(p => 
           p.nom.toLowerCase().includes(lowerCaseSearch)
       );
 
@@ -660,34 +603,10 @@ export default function ListeProduits() {
       const indexOfFirst = indexOfLast - categoriesPerPage;
       const current = filtered.slice(indexOfFirst, indexOfLast);
 
-      return { totalProduitFini: total, totalPagesProduitfini: totalPages, currentProduitfini: current };
-  }, [produitsFini, searchTerm, currentPageProduitfin, categoriesPerPage]);
+      return { totalProduitFini: total, totalPagesProduitfini: totalPages, currentProduit: current };
+  }, [produit, searchTerm, currentPageProduitfin, categoriesPerPage]);
 
   const handlePageChangeProduitfini = (pageNumber: number) => setCurrentPageProduitfin(pageNumber);
-
-
-  // ------------------------------------------------------------------
-  // 🟢 LOGIQUE DE FILTRAGE ET PAGINATION POUR EMBALLAGES
-  // ------------------------------------------------------------------
-  const { totalCategories, totalPagesEmballage, currentCategories } = useMemo(() => {
-      const lowerCaseSearch = searchTerm.toLowerCase();
-
-      // Filtrage
-      const filtered = produitsEmballage.filter(p => 
-          p.nom.toLowerCase().includes(lowerCaseSearch)
-      );
-
-      // Pagination
-      const total = filtered.length;
-      const totalPages = Math.ceil(total / categoriesPerPage);
-      const indexOfLast = currentPageEmballage * categoriesPerPage;
-      const indexOfFirst = indexOfLast - categoriesPerPage;
-      const current = filtered.slice(indexOfFirst, indexOfLast);
-      
-      return { totalCategories: total, totalPagesEmballage: totalPages, currentCategories: current };
-  }, [produitsEmballage, searchTerm, currentPageEmballage, categoriesPerPage]);
-
-  const handlePageChangeEmballage = (pageNumber: number) => setCurrentPageEmballage(pageNumber); 
 
 
   useEffect(() => {
@@ -732,94 +651,7 @@ export default function ListeProduits() {
 
           {/* Table produits */}
           <div className="border border-gray-200 p-6 w-[100%] bg-white flex flex-col gap-8">
-            <h2 className="lg:text-xl text-md font-bold text-gray-700">
-              MATIÈRES PREMIÈRES
-            </h2>
-            <Table className="border border-gray-200">
-              <TableHeader className="border border-gray-200 bg-[#eef2fe]">
-                <TableRow className="border-none">
-                  <TableHead className="lg:text-md text-[12px]">Nom</TableHead>
-                  <TableHead className="lg:text-md text-[12px]">
-                    Catégorie
-                  </TableHead>
-                  <TableHead className="lg:text-md text-[12px]">
-                    Reste en Stock
-                  </TableHead>
-
-                  <TableHead className="lg:text-md text-[12px]">
-                    Création
-                  </TableHead>
-                  <TableHead className="lg:text-md text-[12px]">
-                    ACTIONS
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentMatiere.length > 0 ? (
-                  currentMatiere.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {p.nom}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {p.categorie ? p.categorie.nom : "—"}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {p.stock_initial}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {new Date(p.date_creation).toLocaleString("fr-FR")}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        <div className="flex justify-center gap-2">
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedProduitId(p.id);
-                              setOpen(true);
-                            }}
-                          >
-                            <Edit className="h-5 w-5" />
-                          </Button>
-                          <DeleteProduit
-                            id={p.id}
-                            open={deleteOpenId === p.id}
-                            onOpenChange={(open) =>
-                              setDeleteOpenId(open ? p.id : null)
-                            }
-                            onDeletes={handleDelete}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10">
-                      <div className="flex lg:text-md text-[12px] flex-col justify-center items-center text-base text-gray-700">
-                        <img
-                          src="/undraw_no-data_ig65.svg"
-                          className="w-48 h-48 mb-4"
-                          alt="aucun produit"
-                        />
-                        Aucun produit trouvé, veuillez ajouter un produit puis
-                        vérifier après.
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-            {/* Pagination Matières Premières */}
-            {totalMatiere > categoriesPerPage && (
-              <div className="flex justify-center mt-2">
-                <Pagination
-                  currentPage={currentPageMatiere}
-                  totalPages={totalPagesMatiere}
-                  onPageChange={handlePageChangeMatiere}
-                />
-              </div>
-            )}
+           
             
             <h2 className="lg:text-xl text-md font-bold text-gray-700">
               PRODUITS FINIS
@@ -844,8 +676,8 @@ export default function ListeProduits() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {currentProduitfini.length > 0 ? (
-                  currentProduitfini.map((p) => (
+                {currentProduit.length > 0 ? (
+                  currentProduit.map((p) => (
                     <TableRow key={p.id}>
                       <TableCell className="lg:text-md text-[12px]">
                         {p.nom}
@@ -913,104 +745,7 @@ export default function ListeProduits() {
               </div>
             )}
 
-            <h2 className="lg:text-xl text-md font-bold text-gray-700">
-              EMBALLAGES
-            </h2>
-            <Table className="border border-gray-200">
-              <TableHeader className="border border-gray-200 bg-[#eef2fe]">
-                <TableRow className="border-none">
-                  <TableHead className="lg:text-md text-[12px]">Nom</TableHead>
-                  <TableHead className="lg:text-md text-[12px]">
-                    Stock Initial
-                  </TableHead>
-                  <TableHead className="lg:text-md text-[12px]">
-                    Création
-                  </TableHead>
-                  <TableHead className="text-center lg:text-md text-[12px]">
-                    ACTIONS
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {currentCategories.length > 0 ? (
-                  currentCategories.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {p.nom}
-                      </TableCell>
-
-                      <TableCell className="lg:text-md text-[12px]">
-                        {p.stock_initial}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        {new Date(p.date_creation).toLocaleString("fr-FR")}
-                      </TableCell>
-                      <TableCell className="lg:text-md text-[12px]">
-                        <div className="flex justify-center gap-2">
-                          <Button
-                            onClick={() => {
-                              setSelectedProduitId(p.id); 
-                              setOpenSheet(true); 
-                            }}
-                          >
-                            <MousePointerClick className="h-5 w-5" />
-                          </Button>
-
-                          <SheetDemoBox
-                            open={openSheet}
-                            onOpenChange={setOpenSheet}
-                            produitId={selectedProduitId}
-                          />
-
-                          <Button
-                            variant="outline"
-                            onClick={() => {
-                              setSelectedProduitId(p.id);
-                              setOpen(true);
-                            }}
-                            className="cursor-pointer"
-                          >
-                            <Edit className="h-5 w-5" />
-                          </Button>
-                          <DeleteProduit
-                            id={p.id}
-                            open={deleteOpenId === p.id}
-                            onOpenChange={(open) =>
-                              setDeleteOpenId(open ? p.id : null)
-                            }
-                            onDeletes={handleDelete}
-                          />
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10">
-                      <div className="flex lg:text-md lg:text-md text-[12px] flex-col justify-center items-center text-base text-gray-700">
-                        <img
-                          src="/undraw_no-data_ig65.svg"
-                          className="w-48 h-48 mb-4"
-                          alt="aucun produit"
-                        />
-                        Aucun produit trouvé, veuillez ajouter un produit puis
-                        vérifier après.
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-            {/* Pagination Emballages */}
-            {totalCategories > categoriesPerPage && (
-              <div className="flex justify-center mt-2">
-                <Pagination
-                  currentPage={currentPageEmballage}
-                  totalPages={totalPagesEmballage}
-                  onPageChange={handlePageChangeEmballage}
-                />
-              </div>
-            )}
+            
           </div>
 
           {/* Modifier produit */}

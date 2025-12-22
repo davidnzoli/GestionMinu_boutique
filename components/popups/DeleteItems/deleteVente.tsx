@@ -39,7 +39,7 @@ export default function DeleteVente({
       if (res.ok) {
         toast.success("vente supprimée avec succès ✅");
         onDeletes(id);
-        // window.dispatchEvent(new Event("produitAdded"));
+        window.dispatchEvent(new Event("venteAdded"));
       } else {
         toast.error(result.error || "Erreur lors de la suppression ❌");
       }

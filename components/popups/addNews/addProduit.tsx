@@ -74,8 +74,7 @@ export default function AddProduit({ onClosed, onAdd }: AddDataDialogContent) {
         setLoading(true);
         const res = await fetch("/api/categories", { method: "GET" });
         const result = await res.json();
-        if (!res.ok || !result.success) 
-          toast.error("pas de resultat")
+        if (!res.ok || !result.success) toast.error("pas de resultat");
         setCategorie(result.data);
       } catch (error) {
         console.error("Erreur lors de la récupération des catégories :", error);
@@ -209,49 +208,19 @@ export default function AddProduit({ onClosed, onAdd }: AddDataDialogContent) {
           </Select>
         </div>
 
-        {(() => {
-          const cat = categorie.find((c) => c.id === selectedCategorie);
-          if (cat && cat.nom.toLowerCase() === "emballage") {
-            return (
-              <div className="grid gap-2">
-                <Label htmlFor="nombre_bars">Nombre de bars</Label>
-                <Input
-                  id="nombre_bars"
-                  name="nombre_bars"
-                  type="number"
-                  value={formData.nombre_bars}
-                  onChange={handleChange}
-                  placeholder="Ex: 50"
-                  className="w-full h-12"
-                  required
-                />
-              </div>
-            );
-          }
-          return null;
-        })()}
-
-        {(() => {
-          const cat = categorie.find((c) => c.id === selectedCategorie);
-          if (cat && cat.nom.toLowerCase() === "produit fini") {
-            return (
-              <div className="grid gap-2 w-full">
-                <Label htmlFor="prix">Prix unitaire</Label>
-                <Input
-                  id="prix"
-                  name="prix"
-                  type="number"
-                  value={formData.prix}
-                  onChange={handleChange}
-                  required
-                  placeholder="Ex: 25000"
-                  className="w-[100%] h-12"
-                />
-              </div>
-            );
-          }
-          return null;
-        })()}
+        <div className="grid gap-2 w-full">
+          <Label htmlFor="prix">Prix unitaire</Label>
+          <Input
+            id="prix"
+            name="prix"
+            type="number"
+            value={formData.prix}
+            onChange={handleChange}
+            required
+            placeholder="Ex: 25000"
+            className="w-[100%] h-12"
+          />
+        </div>
 
         <div className="grid gap-2">
           <Label htmlFor="seuil_minimum">Seuil Minimum</Label>
